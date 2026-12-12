@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Açaí da Karen</title>
 <meta name="theme-color" content="#3b1445">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍇%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -253,6 +255,7 @@ function mudaEst(i,d){const it=ld('estoque',[]);it[i].qtd=Math.max(0,it[i].qtd+d
 function delEst(i){const it=ld('estoque',[]);if(confirm('Remover '+it[i].nome+'?')){it.splice(i,1);sv('estoque',it);telaEstoque()}}
 
 desenha();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
 </html>
