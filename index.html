@@ -49,7 +49,7 @@ label{font-size:.85rem;font-weight:600;color:var(--roxo2)}
 .item small{display:block;color:#6b5a72}
 .x{background:none;border:0;color:var(--vermelho);font-size:1.3rem;cursor:pointer}
 .total{display:flex;justify-content:space-between;align-items:center;font:800 1.4rem 'Baloo 2',sans-serif;color:var(--roxo);padding:10px 0}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
 .kpi{background:var(--roxo);color:#fff;border-radius:12px;padding:10px 6px;text-align:center}
 .kpi b{display:block;font:800 1.2rem 'Baloo 2',sans-serif;color:var(--amarelo)}
 .kpi small{font-size:.75rem}
@@ -95,10 +95,11 @@ label{font-size:.85rem;font-weight:600;color:var(--roxo2)}
     <select id="ent" onchange="document.getElementById('endBox').style.display=this.value==='Entrega'?'block':'none'"><option>Retirada</option><option>Entrega</option></select>
     <div id="endBox" style="display:none"><label for="end">Endereço</label><input id="end" autocomplete="street-address"></div>
     <label for="pag">Pagamento</label>
-    <select id="pag"><option>Pix</option><option>Cartão</option></select>
+    <select id="pag" onchange="pagMudou()"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
+    <div id="pagInfo"></div>
     <div class="erro" id="erroPed"></div>
   </div>
-  <div class="card" style="text-align:center">Aceitamos cartão e Pix.<br>Pedido confirmado pela Karen no WhatsApp.</div>
+  <div class="card" style="text-align:center">Aceitamos Pix, cartão e dinheiro.<br>Pedido confirmado pela Karen no WhatsApp.</div>
 </section>
 
 <section id="caixa"><div id="caixaConteudo"></div></section>
@@ -160,19 +161,46 @@ function mostraCarrinho(){
   document.getElementById('barra').classList.toggle('on',cart.length>0&&document.getElementById('pedido').classList.contains('on'));
   document.getElementById('carrinho').innerHTML=cart.map((it,i)=>`<div class="item lin"><div><b>${esc(it.nome)}</b> — ${R(it.preco)}<small>${esc(descItem(it))}</small></div><button class="x" onclick="cart.splice(${i},1);mostraCarrinho()" aria-label="Remover">✕</button></div>`).join('');
   document.getElementById('totalPed').textContent=R(cart.reduce((s,i)=>s+i.preco,0));
+  pagMudou();
+}
+const PIX='13981784141';
+const totalCart=()=>cart.reduce((s,i)=>s+i.preco,0);
+function pagMudou(){
+  const p=document.getElementById('pag').value,box=document.getElementById('pagInfo');
+  if(p==='Dinheiro'){
+    if(document.getElementById('troco')){calcTroco();return}
+    box.innerHTML='<label for="troco">Vai pagar com quanto? (para levarmos o troco)</label><input id="troco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 100" oninput="calcTroco()"><div id="trocoInfo" class="preco" style="margin-bottom:8px"></div>';
+  }else if(p==='Pix'){
+    box.innerHTML='<div class="card" style="background:var(--lilas);box-shadow:none"><b>Chave Pix (telefone)</b><div class="preco">13 98178-4141</div><button class="btn peq" onclick="copiaPix(this)">Copiar chave Pix</button><p style="margin:8px 0 0;font-size:.9rem">Faça o Pix de '+R(totalCart())+' e mande o comprovante no WhatsApp.</p></div>';
+  }else box.innerHTML='';
+}
+function calcTroco(){
+  const t=document.getElementById('troco'),i=document.getElementById('trocoInfo');if(!t)return;
+  const v=parseFloat(t.value),tot=totalCart();
+  i.textContent=!v?'':(v>=tot?'Troco: '+R(v-tot):'Falta '+R(tot-v));
+}
+function copiaPix(b){
+  const manual=()=>prompt('Copie a chave Pix:',PIX);
+  if(navigator.clipboard)navigator.clipboard.writeText(PIX).then(()=>{b.textContent='Chave copiada!'}).catch(manual);else manual();
 }
 function enviar(){
   const nome=document.getElementById('nome').value.trim();
   const ent=document.getElementById('ent').value;
   const end=document.getElementById('end').value.trim();
+  const pag=document.getElementById('pag').value;
   const erro=document.getElementById('erroPed');
+  const total=totalCart();
+  const troco=pag==='Dinheiro'?parseFloat(document.getElementById('troco').value):0;
   if(!nome){erro.textContent='Escreva seu nome para enviar o pedido.';document.getElementById('nome').focus();return}
   if(ent==='Entrega'&&!end){erro.textContent='Escreva o endereço para a entrega.';document.getElementById('end').focus();return}
+  if(troco&&troco<total){erro.textContent='O valor que você vai pagar é menor que o total do pedido.';document.getElementById('troco').focus();return}
   erro.textContent='';
-  const total=cart.reduce((s,i)=>s+i.preco,0);
   let m='Olá! Quero fazer um pedido no Açaí da Karen:\n\n';
   cart.forEach((it,i)=>{m+=`${i+1}) ${it.nome} — ${R(it.preco)}\n   ${descItem(it)}\n`});
-  m+=`\nTotal: ${R(total)}\nNome: ${nome}\n${ent==='Entrega'?'Entrega: '+end:'Retirada no local'}\nPagamento: ${document.getElementById('pag').value}`;
+  m+=`\nTotal: ${R(total)}\nNome: ${nome}\n${ent==='Entrega'?'Entrega: '+end:'Retirada no local'}\n`;
+  if(pag==='Pix')m+='Pagamento: Pix (envio o comprovante em seguida)';
+  else if(pag==='Dinheiro')m+=troco?`Pagamento: Dinheiro. Vou pagar com ${R(troco)} (troco de ${R(troco-total)})`:'Pagamento: Dinheiro';
+  else m+='Pagamento: Cartão';
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(m),'_blank');
 }
 
@@ -208,24 +236,43 @@ function telaCaixa(){
   const tot=h.reduce((s,v)=>s+v.valor,0);
   const pix=h.filter(v=>v.pag==='Pix').reduce((s,v)=>s+v.valor,0);
   const car=h.filter(v=>v.pag==='Cartão').reduce((s,v)=>s+v.valor,0);
+  const din=h.filter(v=>v.pag==='Dinheiro').reduce((s,v)=>s+v.valor,0);
   document.getElementById('caixaConteudo').innerHTML=`
-  <div class="kpis"><div class="kpi"><small>Total de hoje</small><b>${R(tot)}</b></div><div class="kpi"><small>Pix</small><b>${R(pix)}</b></div><div class="kpi"><small>Cartão</small><b>${R(car)}</b></div></div>
+  <div class="kpis"><div class="kpi"><small>Total de hoje</small><b>${R(tot)}</b></div><div class="kpi"><small>Pix</small><b>${R(pix)}</b></div><div class="kpi"><small>Cartão</small><b>${R(car)}</b></div><div class="kpi"><small>Dinheiro</small><b>${R(din)}</b></div></div>
   <div class="card"><h3>Registrar venda</h3>
-    <label for="cx-tam">Tamanho</label><select id="cx-tam">${TAM.map((t,i)=>`<option value="${i}">${t[0]} — ${R(t[1])}</option>`).join('')}</select>
-    <label for="cx-nut">Colheres de Nutella</label><input id="cx-nut" type="number" min="0" value="0" inputmode="numeric">
-    <label for="cx-ovo">Colheres de Ovomaltine</label><input id="cx-ovo" type="number" min="0" value="0" inputmode="numeric">
-    <label for="cx-pag">Pagamento</label><select id="cx-pag"><option>Pix</option><option>Cartão</option></select>
+    <label for="cx-tam">Tamanho</label><select id="cx-tam" onchange="atualizaCx()">${TAM.map((t,i)=>`<option value="${i}">${t[0]} — ${R(t[1])}</option>`).join('')}</select>
+    <label for="cx-nut">Colheres de Nutella</label><input id="cx-nut" type="number" min="0" value="0" inputmode="numeric" oninput="atualizaCx()">
+    <label for="cx-ovo">Colheres de Ovomaltine</label><input id="cx-ovo" type="number" min="0" value="0" inputmode="numeric" oninput="atualizaCx()">
+    <label for="cx-pag">Pagamento</label><select id="cx-pag" onchange="atualizaCx()"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
+    <div id="cx-din" style="display:none"><label for="cx-rec">Valor recebido em dinheiro</label><input id="cx-rec" type="number" min="0" step="0.01" inputmode="decimal" oninput="atualizaCx()"></div>
+    <div id="cx-troco" class="preco" style="margin-bottom:8px"></div>
     <button class="btn" onclick="regVenda()">Registrar venda</button></div>
   <div class="card"><h3>Vendas de hoje (${h.length})</h3>${h.length?h.slice().reverse().map(v=>`<div class="item lin"><div><b>${esc(v.desc)}</b><small>${esc(v.hora)} · ${esc(v.pag)}</small></div><div><b>${R(v.valor)}</b> <button class="x" onclick="delVenda(${v.id})" aria-label="Apagar venda">✕</button></div></div>`).join(''):'<div class="vazio">Nenhuma venda hoje. Registre a primeira acima.</div>'}</div>
   <button class="btn sec peq" onclick="trocaSenha()">Trocar senha</button>`;
 }
-function regVenda(){
+function valorCx(){
   const i=+document.getElementById('cx-tam').value;
   const n=Math.max(0,+document.getElementById('cx-nut').value||0);
   const o=Math.max(0,+document.getElementById('cx-ovo').value||0);
+  return {i,n,o,valor:TAM[i][1]+(n+o)*EXTRA};
+}
+function atualizaCx(){
+  const p=document.getElementById('cx-pag').value;
+  document.getElementById('cx-din').style.display=p==='Dinheiro'?'block':'none';
+  const r=parseFloat(document.getElementById('cx-rec').value),{valor}=valorCx();
+  document.getElementById('cx-troco').textContent=(p==='Dinheiro'&&r)?(r>=valor?'Troco: '+R(r-valor):'Falta '+R(valor-r)):'';
+}
+function regVenda(){
+  const {i,n,o,valor}=valorCx();
+  const pag=document.getElementById('cx-pag').value;
+  if(pag==='Dinheiro'){
+    const r=parseFloat(document.getElementById('cx-rec').value);
+    if(r&&r<valor){alert('O valor recebido é menor que o total.');return}
+    if(r)alert('Dê o troco de '+R(r-valor));
+  }
   let d=TAM[i][0];if(n)d+=` + Nutella x${n}`;if(o)d+=` + Ovomaltine x${o}`;
   const v=ld('vendas',[]);
-  v.push({id:Date.now(),dia:hoje(),hora:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),desc:d,valor:TAM[i][1]+(n+o)*EXTRA,pag:document.getElementById('cx-pag').value});
+  v.push({id:Date.now(),dia:hoje(),hora:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),desc:d,valor,pag});
   sv('vendas',v);telaCaixa();
 }
 function delVenda(id){if(confirm('Apagar esta venda?')){sv('vendas',ld('vendas',[]).filter(v=>v.id!==id));telaCaixa()}}
