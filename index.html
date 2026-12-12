@@ -67,6 +67,7 @@ label{font-size:.85rem;font-weight:600;color:var(--roxo2)}
 <header>
   <h1>Açaí da Karen</h1>
   <p>Monte seu açaí e peça pelo WhatsApp</p>
+  <button class="btn peq" style="margin-top:10px" onclick="compartilhar()">Compartilhar cardápio</button>
 </header>
 <nav>
   <button id="t-pedido" class="on" onclick="aba('pedido')">Pedido</button>
@@ -254,6 +255,12 @@ function addEst(){
 function mudaEst(i,d){const it=ld('estoque',[]);it[i].qtd=Math.max(0,it[i].qtd+d);sv('estoque',it);telaEstoque()}
 function delEst(i){const it=ld('estoque',[]);if(confirm('Remover '+it[i].nome+'?')){it.splice(i,1);sv('estoque',it);telaEstoque()}}
 
+const LINK='https://claudio-solda.github.io/acai-da-karen/';
+function compartilhar(){
+  const txt='Açaí da Karen: monte seu açaí e peça pelo WhatsApp. ';
+  if(navigator.share){navigator.share({title:'Açaí da Karen',text:txt,url:LINK}).catch(()=>{})}
+  else window.open('https://wa.me/?text='+encodeURIComponent(txt+LINK),'_blank');
+}
 desenha();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
