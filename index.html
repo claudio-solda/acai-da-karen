@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Açaí da Karen</title>
+<meta name="theme-color" content="#3b1445">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍇%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--roxo:#3b1445;--roxo2:#6b2d7a;--lilas:#f1e6f6;--amarelo:#f6c21a;--verde:#2f9e44;--texto:#2a1230;--vermelho:#c92a2a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--lilas);color:var(--texto);padding-bottom:90px}
+h1,h2,h3,.tit{font-family:'Baloo 2',system-ui,sans-serif;margin:0}
+header{background:var(--roxo);color:#fff;padding:18px 16px 14px;text-align:center;border-bottom:5px solid var(--amarelo)}
+header h1{font-size:2rem;color:var(--amarelo);line-height:1.1}
+header p{margin:4px 0 0;font-size:.9rem;opacity:.85}
+nav{display:flex;position:sticky;top:0;z-index:5;background:var(--roxo2)}
+nav button{flex:1;padding:13px 4px;border:0;background:none;color:#fff;font:600 1rem 'Baloo 2',sans-serif;cursor:pointer;border-bottom:4px solid transparent}
+nav button.on{border-bottom-color:var(--amarelo);background:rgba(255,255,255,.12)}
+main{max-width:640px;margin:0 auto;padding:14px}
+section{display:none}section.on{display:block}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 6px rgba(59,20,69,.12)}
+.card h3{font-size:1.2rem;color:var(--roxo);margin-bottom:8px}
+.tams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tam{border:2px solid var(--roxo2);border-radius:12px;padding:10px 6px;text-align:center;background:#fff;color:var(--texto);font:inherit;cursor:pointer}
+.tam b{display:block;font:800 1.05rem 'Baloo 2',sans-serif}
+.tam.on{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+.tam.on b{color:var(--amarelo)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--roxo2);border-radius:99px;padding:7px 14px;background:#fff;color:var(--texto);font:inherit;cursor:pointer}
+.chip.on{background:var(--roxo2);color:#fff}
+.chip.on::before{content:"✓ "}
+.lin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--lilas)}
+.lin:first-of-type{border-top:0}
+.step{display:flex;align-items:center;gap:10px}
+.step button,.mini{width:38px;height:38px;border-radius:50%;border:0;background:var(--amarelo);color:var(--roxo);font:800 1.3rem 'Baloo 2',sans-serif;cursor:pointer}
+.step span{min-width:20px;text-align:center;font-weight:700}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--amarelo);color:var(--roxo);font:800 1.1rem 'Baloo 2',sans-serif;cursor:pointer}
+.btn.ok{background:var(--verde);color:#fff}
+.btn.sec{background:#fff;color:var(--roxo);border:2px solid var(--roxo2)}
+.btn.peq{display:inline-block;width:auto;padding:8px 14px;font-size:.95rem}
+input,select{width:100%;padding:11px;border:2px solid #d4bfdc;border-radius:10px;font:inherit;margin-bottom:8px;background:#fff;color:var(--texto)}
+label{font-size:.85rem;font-weight:600;color:var(--roxo2)}
+.preco{font:800 1.2rem 'Baloo 2',sans-serif;color:var(--roxo)}
+.item{padding:10px 0;border-top:1px solid var(--lilas)}
+.item small{display:block;color:#6b5a72}
+.x{background:none;border:0;color:var(--vermelho);font-size:1.3rem;cursor:pointer}
+.total{display:flex;justify-content:space-between;align-items:center;font:800 1.4rem 'Baloo 2',sans-serif;color:var(--roxo);padding:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kpi{background:var(--roxo);color:#fff;border-radius:12px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font:800 1.2rem 'Baloo 2',sans-serif;color:var(--amarelo)}
+.kpi small{font-size:.75rem}
+.baixo{color:var(--vermelho);font-weight:700}
+.bom{color:var(--verde);font-weight:700}
+.vazio{text-align:center;color:#6b5a72;padding:16px 4px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--roxo);padding:10px 14px;display:none;z-index:6;border-top:4px solid var(--amarelo)}
+.barra.on{display:block}
+.barra .btn{max-width:612px;margin:0 auto}
+.erro{color:var(--vermelho);font-weight:600;min-height:1.2em}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Açaí da Karen</h1>
+  <p>Monte seu açaí e peça pelo WhatsApp</p>
+</header>
+<nav>
+  <button id="t-pedido" class="on" onclick="aba('pedido')">Pedido</button>
+  <button id="t-caixa" onclick="aba('caixa')">Caixa</button>
+  <button id="t-estoque" onclick="aba('estoque')">Estoque</button>
+</nav>
+<main>
+
+<section id="pedido" class="on">
+  <div class="card"><h3>1. Escolha o tamanho</h3><div class="tams" id="tams"></div></div>
+  <div class="card"><h3>2. Ingredientes</h3><div class="chips" id="ing"></div></div>
+  <div class="card"><h3>3. Coberturas</h3><div class="chips" id="cob"></div></div>
+  <div class="card"><h3>4. Frutas</h3><div class="chips" id="fru"></div></div>
+  <div class="card"><h3>5. Colheres extras</h3>
+    <div class="lin"><div>Nutella<br><small>R$ 5,00 a colher</small></div><div class="step"><button onclick="col('nut',-1)" aria-label="Menos Nutella">−</button><span id="nut">0</span><button onclick="col('nut',1)" aria-label="Mais Nutella">+</button></div></div>
+    <div class="lin"><div>Ovomaltine<br><small>R$ 5,00 a colher</small></div><div class="step"><button onclick="col('ovo',-1)" aria-label="Menos Ovomaltine">−</button><span id="ovo">0</span><button onclick="col('ovo',1)" aria-label="Mais Ovomaltine">+</button></div></div>
+  </div>
+  <div class="card"><div class="lin"><span>Este açaí</span><span class="preco" id="precoAtual">R$ 0,00</span></div>
+    <button class="btn" onclick="addItem()">Adicionar ao pedido</button></div>
+
+  <div class="card" id="carrinhoCard" style="display:none"><h3>Seu pedido</h3><div id="carrinho"></div>
+    <div class="total"><span>Total</span><span id="totalPed">R$ 0,00</span></div>
+    <label for="nome">Seu nome</label><input id="nome" autocomplete="name">
+    <label for="ent">Como vai receber?</label>
+    <select id="ent" onchange="document.getElementById('endBox').style.display=this.value==='Entrega'?'block':'none'"><option>Retirada</option><option>Entrega</option></select>
+    <div id="endBox" style="display:none"><label for="end">Endereço</label><input id="end" autocomplete="street-address"></div>
+    <label for="pag">Pagamento</label>
+    <select id="pag"><option>Pix</option><option>Cartão</option></select>
+    <div class="erro" id="erroPed"></div>
+  </div>
+  <div class="card" style="text-align:center">Aceitamos cartão e Pix.<br>Pedido confirmado pela Karen no WhatsApp.</div>
+</section>
+
+<section id="caixa"><div id="caixaConteudo"></div></section>
+<section id="estoque"><div id="estoqueConteudo"></div></section>
+
+</main>
+<div class="barra" id="barra"><button class="btn ok" onclick="enviar()">Enviar pedido pelo WhatsApp</button></div>
+
+<script>
+const WA='5513981784141';
+const TAM=[['Tigela P',15],['Tigela M',20],['Tigela G',25],['Tigela GG',30],['Copo 300 ml',15],['Copo 400 ml',20]];
+const ING=['Leite Ninho','Sucrilhos',"M&M's",'Granola','Paçoca'];
+const COB=['Chocolate','Leite condensado','Mel','Morango'];
+const FRU=['Banana','Morango'];
+const EXTRA=5;
+const SUGERIDOS=['Polpa de açaí','Banana','Morango','Leite Ninho','Sucrilhos',"M&M's",'Granola','Paçoca','Nutella','Ovomaltine','Leite condensado','Mel','Chocolate','Copos 300 ml','Copos 400 ml','Tigelas'];
+
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const R=n=>'R$ '+n.toFixed(2).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje=()=>new Date().toLocaleDateString('sv-SE');
+
+let cur={tam:0,ing:[],cob:[],fru:[],nut:0,ovo:0};
+let cart=[];
+let liberado=false;
+
+/* ---------- Pedido ---------- */
+function desenha(){
+  document.getElementById('tams').innerHTML=TAM.map((t,i)=>`<button class="tam ${cur.tam===i?'on':''}" onclick="cur.tam=${i};desenha()">${t[0]}<b>${R(t[1])}</b></button>`).join('');
+  [['ing',ING],['cob',COB],['fru',FRU]].forEach(([k,l])=>{
+    document.getElementById(k).innerHTML=l.map(n=>`<button class="chip ${cur[k].includes(n)?'on':''}" onclick="tg('${k}','${n.replace(/'/g,"\\'")}')">${esc(n)}</button>`).join('');
+  });
+  document.getElementById('nut').textContent=cur.nut;
+  document.getElementById('ovo').textContent=cur.ovo;
+  document.getElementById('precoAtual').textContent=R(precoCur());
+}
+const precoCur=()=>TAM[cur.tam][1]+(cur.nut+cur.ovo)*EXTRA;
+function tg(k,n){const a=cur[k];const i=a.indexOf(n);i>=0?a.splice(i,1):a.push(n);desenha()}
+function col(k,d){cur[k]=Math.max(0,cur[k]+d);desenha()}
+function descItem(it){
+  const p=[];
+  if(it.ing.length)p.push(it.ing.join(', '));
+  if(it.cob.length)p.push('Cobertura: '+it.cob.join(', '));
+  if(it.fru.length)p.push('Frutas: '+it.fru.join(', '));
+  if(it.nut)p.push('Nutella x'+it.nut);
+  if(it.ovo)p.push('Ovomaltine x'+it.ovo);
+  return p.join(' | ')||'Sem adicionais';
+}
+function addItem(){
+  cart.push({nome:TAM[cur.tam][0],preco:precoCur(),ing:[...cur.ing],cob:[...cur.cob],fru:[...cur.fru],nut:cur.nut,ovo:cur.ovo});
+  cur={tam:cur.tam,ing:[],cob:[],fru:[],nut:0,ovo:0};
+  desenha();mostraCarrinho();
+  document.getElementById('carrinhoCard').scrollIntoView({behavior:'smooth'});
+}
+function mostraCarrinho(){
+  const c=document.getElementById('carrinhoCard');
+  c.style.display=cart.length?'block':'none';
+  document.getElementById('barra').classList.toggle('on',cart.length>0&&document.getElementById('pedido').classList.contains('on'));
+  document.getElementById('carrinho').innerHTML=cart.map((it,i)=>`<div class="item lin"><div><b>${esc(it.nome)}</b> — ${R(it.preco)}<small>${esc(descItem(it))}</small></div><button class="x" onclick="cart.splice(${i},1);mostraCarrinho()" aria-label="Remover">✕</button></div>`).join('');
+  document.getElementById('totalPed').textContent=R(cart.reduce((s,i)=>s+i.preco,0));
+}
+function enviar(){
+  const nome=document.getElementById('nome').value.trim();
+  const ent=document.getElementById('ent').value;
+  const end=document.getElementById('end').value.trim();
+  const erro=document.getElementById('erroPed');
+  if(!nome){erro.textContent='Escreva seu nome para enviar o pedido.';document.getElementById('nome').focus();return}
+  if(ent==='Entrega'&&!end){erro.textContent='Escreva o endereço para a entrega.';document.getElementById('end').focus();return}
+  erro.textContent='';
+  const total=cart.reduce((s,i)=>s+i.preco,0);
+  let m='Olá! Quero fazer um pedido no Açaí da Karen:\n\n';
+  cart.forEach((it,i)=>{m+=`${i+1}) ${it.nome} — ${R(it.preco)}\n   ${descItem(it)}\n`});
+  m+=`\nTotal: ${R(total)}\nNome: ${nome}\n${ent==='Entrega'?'Entrega: '+end:'Retirada no local'}\nPagamento: ${document.getElementById('pag').value}`;
+  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(m),'_blank');
+}
+
+/* ---------- Abas e senha ---------- */
+function aba(n){
+  ['pedido','caixa','estoque'].forEach(x=>{
+    document.getElementById(x).classList.toggle('on',x===n);
+    document.getElementById('t-'+x).classList.toggle('on',x===n);
+  });
+  document.getElementById('barra').classList.toggle('on',n==='pedido'&&cart.length>0);
+  if(n==='caixa')telaCaixa();
+  if(n==='estoque')telaEstoque();
+}
+function pedeSenha(alvo,tela){
+  document.getElementById(alvo).innerHTML=`<div class="card"><h3>Área da Karen</h3><label for="pin-${alvo}">Digite a senha</label><input id="pin-${alvo}" type="password" inputmode="numeric" autocomplete="off"><div class="erro" id="e-${alvo}"></div><button class="btn" onclick="entrar('${alvo}','${tela}')">Entrar</button></div>`;
+}
+function entrar(alvo,tela){
+  const v=document.getElementById('pin-'+alvo).value;
+  if(v===ld('pin','1234')){liberado=true;window[tela]()}
+  else document.getElementById('e-'+alvo).textContent='Senha incorreta. Tente de novo.';
+}
+function trocaSenha(){
+  const n=prompt('Digite a nova senha (só números):');
+  if(n&&/^\d{4,}$/.test(n)){sv('pin',n);alert('Senha trocada.')}
+  else if(n!==null)alert('Use pelo menos 4 números.');
+}
+
+/* ---------- Caixa ---------- */
+function telaCaixa(){
+  if(!liberado)return pedeSenha('caixaConteudo','telaCaixa');
+  const vendas=ld('vendas',[]);
+  const h=vendas.filter(v=>v.dia===hoje());
+  const tot=h.reduce((s,v)=>s+v.valor,0);
+  const pix=h.filter(v=>v.pag==='Pix').reduce((s,v)=>s+v.valor,0);
+  const car=h.filter(v=>v.pag==='Cartão').reduce((s,v)=>s+v.valor,0);
+  document.getElementById('caixaConteudo').innerHTML=`
+  <div class="kpis"><div class="kpi"><small>Total de hoje</small><b>${R(tot)}</b></div><div class="kpi"><small>Pix</small><b>${R(pix)}</b></div><div class="kpi"><small>Cartão</small><b>${R(car)}</b></div></div>
+  <div class="card"><h3>Registrar venda</h3>
+    <label for="cx-tam">Tamanho</label><select id="cx-tam">${TAM.map((t,i)=>`<option value="${i}">${t[0]} — ${R(t[1])}</option>`).join('')}</select>
+    <label for="cx-nut">Colheres de Nutella</label><input id="cx-nut" type="number" min="0" value="0" inputmode="numeric">
+    <label for="cx-ovo">Colheres de Ovomaltine</label><input id="cx-ovo" type="number" min="0" value="0" inputmode="numeric">
+    <label for="cx-pag">Pagamento</label><select id="cx-pag"><option>Pix</option><option>Cartão</option></select>
+    <button class="btn" onclick="regVenda()">Registrar venda</button></div>
+  <div class="card"><h3>Vendas de hoje (${h.length})</h3>${h.length?h.slice().reverse().map(v=>`<div class="item lin"><div><b>${esc(v.desc)}</b><small>${esc(v.hora)} · ${esc(v.pag)}</small></div><div><b>${R(v.valor)}</b> <button class="x" onclick="delVenda(${v.id})" aria-label="Apagar venda">✕</button></div></div>`).join(''):'<div class="vazio">Nenhuma venda hoje. Registre a primeira acima.</div>'}</div>
+  <button class="btn sec peq" onclick="trocaSenha()">Trocar senha</button>`;
+}
+function regVenda(){
+  const i=+document.getElementById('cx-tam').value;
+  const n=Math.max(0,+document.getElementById('cx-nut').value||0);
+  const o=Math.max(0,+document.getElementById('cx-ovo').value||0);
+  let d=TAM[i][0];if(n)d+=` + Nutella x${n}`;if(o)d+=` + Ovomaltine x${o}`;
+  const v=ld('vendas',[]);
+  v.push({id:Date.now(),dia:hoje(),hora:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),desc:d,valor:TAM[i][1]+(n+o)*EXTRA,pag:document.getElementById('cx-pag').value});
+  sv('vendas',v);telaCaixa();
+}
+function delVenda(id){if(confirm('Apagar esta venda?')){sv('vendas',ld('vendas',[]).filter(v=>v.id!==id));telaCaixa()}}
+
+/* ---------- Estoque ---------- */
+function telaEstoque(){
+  if(!liberado)return pedeSenha('estoqueConteudo','telaEstoque');
+  const it=ld('estoque',[]);
+  const acabando=it.filter(x=>x.qtd<=x.min).length;
+  document.getElementById('estoqueConteudo').innerHTML=`
+  ${acabando?`<div class="card baixo">Atenção: ${acabando} ${acabando>1?'itens estão acabando':'item está acabando'}.</div>`:''}
+  <div class="card"><h3>Adicionar item</h3>
+    <label for="es-nome">Nome</label><input id="es-nome" list="sug">
+    <datalist id="sug">${SUGERIDOS.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+    <label for="es-qtd">Quantidade agora</label><input id="es-qtd" type="number" min="0" value="0" inputmode="numeric">
+    <label for="es-min">Avisar quando chegar em</label><input id="es-min" type="number" min="0" value="1" inputmode="numeric">
+    <button class="btn" onclick="addEst()">Adicionar item</button></div>
+  <div class="card"><h3>Itens em estoque</h3>${it.length?it.map((x,i)=>`<div class="lin"><div><b>${esc(x.nome)}</b><br><small class="${x.qtd<=x.min?'baixo':'bom'}">${x.qtd<=x.min?'Acabando':'Ok'} · aviso em ${x.min}</small></div><div class="step"><button onclick="mudaEst(${i},-1)" aria-label="Usar um">−</button><span>${x.qtd}</span><button onclick="mudaEst(${i},1)" aria-label="Repor um">+</button><button class="x" onclick="delEst(${i})" aria-label="Remover item">✕</button></div></div>`).join(''):'<div class="vazio">Estoque vazio. Adicione os itens acima.</div>'}</div>`;
+}
+function addEst(){
+  const nome=document.getElementById('es-nome').value.trim();
+  if(!nome){alert('Escreva o nome do item.');return}
+  const it=ld('estoque',[]);
+  it.push({nome,qtd:Math.max(0,+document.getElementById('es-qtd').value||0),min:Math.max(0,+document.getElementById('es-min').value||0)});
+  sv('estoque',it);telaEstoque();
+}
+function mudaEst(i,d){const it=ld('estoque',[]);it[i].qtd=Math.max(0,it[i].qtd+d);sv('estoque',it);telaEstoque()}
+function delEst(i){const it=ld('estoque',[]);if(confirm('Remover '+it[i].nome+'?')){it.splice(i,1);sv('estoque',it);telaEstoque()}}
+
+desenha();
+</script>
+</body>
+</html>
