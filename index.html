@@ -232,13 +232,16 @@ function trocaSenha(){
 function telaCaixa(){
   if(!liberado)return pedeSenha('caixaConteudo','telaCaixa');
   const vendas=ld('vendas',[]);
-  const h=vendas.filter(v=>v.dia===hoje());
+  const zero=ld('zeroEm',0);
+  const h=vendas.filter(v=>v.dia===hoje()&&v.id>zero);
   const tot=h.reduce((s,v)=>s+v.valor,0);
   const pix=h.filter(v=>v.pag==='Pix').reduce((s,v)=>s+v.valor,0);
   const car=h.filter(v=>v.pag==='Cartão').reduce((s,v)=>s+v.valor,0);
   const din=h.filter(v=>v.pag==='Dinheiro').reduce((s,v)=>s+v.valor,0);
   document.getElementById('caixaConteudo').innerHTML=`
   <div class="kpis"><div class="kpi"><small>Total de hoje</small><b>${R(tot)}</b></div><div class="kpi"><small>Pix</small><b>${R(pix)}</b></div><div class="kpi"><small>Cartão</small><b>${R(car)}</b></div><div class="kpi"><small>Dinheiro</small><b>${R(din)}</b></div></div>
+  <button class="btn red" style="margin-bottom:6px;background:var(--vermelho);color:#fff" onclick="zerarCaixa()">Zerar caixa (Pix, cartão e dinheiro)</button>
+  ${zero?`<div style="margin-bottom:14px;font-size:.9rem">Caixa zerado às ${new Date(zero).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. <a href="#" onclick="desfazerZero();return false" style="color:var(--roxo2);font-weight:700">Desfazer</a></div>`:'<div style="margin-bottom:14px"></div>'}
   <div class="card"><h3>Registrar venda</h3>
     <label for="cx-tam">Tamanho</label><select id="cx-tam" onchange="atualizaCx()">${TAM.map((t,i)=>`<option value="${i}">${t[0]} — ${R(t[1])}</option>`).join('')}</select>
     <label for="cx-nut">Colheres de Nutella</label><input id="cx-nut" type="number" min="0" value="0" inputmode="numeric" oninput="atualizaCx()">
@@ -275,6 +278,11 @@ function regVenda(){
   v.push({id:Date.now(),dia:hoje(),hora:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),desc:d,valor,pag});
   sv('vendas',v);telaCaixa();
 }
+function zerarCaixa(){
+  if(!confirm('Zerar os valores de Pix, cartão e dinheiro? As vendas não são apagadas.'))return;
+  sv('zeroEm',Date.now());telaCaixa();
+}
+function desfazerZero(){sv('zeroEm',0);telaCaixa()}
 function delVenda(id){if(confirm('Apagar esta venda?')){sv('vendas',ld('vendas',[]).filter(v=>v.id!==id));telaCaixa()}}
 
 /* ---------- Estoque ---------- */
